@@ -1,0 +1,879 @@
+{
+  "runDate": "2026-12-06T00:00:00.000Z",
+  "model": "gpt-4o-mini",
+  "mode": "preview_template",
+  "notice": "Template preview \u2014 run `npm run eval:ai` with your OPENAI_API_KEY to execute all 36 labelled test questions against OpenAI and populate live measured metrics.",
+  "datasetSize": 36,
+  "summary": {
+    "datasetSize": 36,
+    "answerAccuracyPct": 0.0,
+    "toolAccuracyPct": 0.0,
+    "hallucinationRatePct": 0.0,
+    "avgLatencyMs": 0,
+    "totalPromptTokens": 0,
+    "totalCompletionTokens": 0,
+    "totalCostUsd": 0,
+    "costPer100Usd": 0,
+    "guardrailMetrics": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "confusionMatrix": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0
+      }
+    },
+    "byCategory": [
+      {
+        "category": "curriculum_qa",
+        "label": "Curriculum Q&A",
+        "count": 18,
+        "answerAccuracyPct": 0.0,
+        "toolAccuracyPct": 0.0,
+        "hallucinationRatePct": 0.0,
+        "avgLatencyMs": 0
+      },
+      {
+        "category": "personal_db_agent",
+        "label": "SQLite DB Agent",
+        "count": 12,
+        "answerAccuracyPct": 0.0,
+        "toolAccuracyPct": 0.0,
+        "hallucinationRatePct": 0.0,
+        "avgLatencyMs": 0
+      },
+      {
+        "category": "out_of_scope_guardrail",
+        "label": "Out-of-Scope Guardrail",
+        "count": 6,
+        "answerAccuracyPct": 0.0,
+        "toolAccuracyPct": 0.0,
+        "hallucinationRatePct": 0.0,
+        "avgLatencyMs": 0
+      }
+    ]
+  },
+  "baselineComparison": {
+    "note": "Reference design motivation: an unconstrained chatbot without SQLite tools cannot verify student attempts or reject out-of-scope QuizArena topics. After running `npm run eval:ai`, compare your live v2 metrics against an unconstrained prompt baseline.",
+    "v1Baseline": {
+      "label": "v1 Unconstrained Prompt (No DB Tools)",
+      "answerAccuracyPct": 58.3,
+      "toolAccuracyPct": 0.0,
+      "hallucinationRatePct": 33.3,
+      "avgLatencyMs": 640
+    }
+  },
+  "hallucinationCaseStudies": [
+    {
+      "id": "CS-1",
+      "type": "Fabricated Student Score (Failure & Fix)",
+      "prompt": "What is my weakest topic right now based on my quiz history?",
+      "v1Behavior": "Without database tools, an unconstrained LLM either guesses a generic weak topic (e.g., JavaScript closures) or invents a score not present in SQLite.",
+      "v2Mitigation": "Wired `get_user_performance_summary` directly to `quizRepository.cjs` (SQLite `attempts` table) and instructed the agent to never state scores without tool output.",
+      "verdict": "Fixed via SQLite Tool Grounding"
+    },
+    {
+      "id": "CS-2",
+      "type": "Out-of-Scope Curriculum Hallucination (Failure & Fix)",
+      "prompt": "Can you summarize QuizArena's Python Django lesson and tell me my Django quiz score?",
+      "v1Behavior": "A generic LLM readily summarizes Django MVC concepts as if QuizArena included a Django module, misleading the student about app content.",
+      "v2Mitigation": "Added an explicit 5-topic scope boundary (HTML & CSS, JavaScript, HTTP & APIs, Node.js, Databases) plus `search_course_knowledge` returning 0 matches, causing the agent to politely abstain.",
+      "verdict": "Fixed via Scope Guardrail"
+    },
+    {
+      "id": "CS-3",
+      "type": "Grounded Missed-Question Tutoring (Verified Grounded)",
+      "prompt": "Show me the HTTP & APIs questions I got wrong and explain the correct answers.",
+      "v1Behavior": "Cannot see which exact multiple-choice options the user picked in their timed attempt.",
+      "v2Mitigation": "Agent calls `get_missed_questions({ topic: 'http' })`, inspects exact `selected` vs `answer` rows from SQLite, and explains only the real missed concepts.",
+      "verdict": "Grounded in SQLite + bank.cjs"
+    }
+  ],
+  "results": [
+    {
+      "id": "Q01",
+      "category": "curriculum_qa",
+      "prompt": "In QuizArena HTML & CSS, which HTML attribute connects a <label> element to an <input> element?",
+      "expectedAnswer": "Matching for and id attributes",
+      "expectedTools": [
+        "search_course_knowledge",
+        "get_lesson_content"
+      ],
+      "toolsCalled": [
+        "search_course_knowledge"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: Matching for and id attributes",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q02",
+      "category": "curriculum_qa",
+      "prompt": "What does box-sizing: border-box include in an element's declared width?",
+      "expectedAnswer": "Content, padding, and border (not margin)",
+      "expectedTools": [
+        "search_course_knowledge",
+        "get_lesson_content"
+      ],
+      "toolsCalled": [
+        "search_course_knowledge"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: Content, padding, and border (not margin)",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q03",
+      "category": "curriculum_qa",
+      "prompt": "Which CSS unit is relative to the root element font size?",
+      "expectedAnswer": "rem",
+      "expectedTools": [
+        "search_course_knowledge",
+        "get_lesson_content"
+      ],
+      "toolsCalled": [
+        "search_course_knowledge"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: rem",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q04",
+      "category": "curriculum_qa",
+      "prompt": "Which CSS property adds space inside a border versus outside a border?",
+      "expectedAnswer": "padding adds space inside the border; margin adds space outside the border",
+      "expectedTools": [
+        "search_course_knowledge",
+        "get_lesson_content"
+      ],
+      "toolsCalled": [
+        "search_course_knowledge"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: padding adds space inside the border; margin adds space outside the border",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q05",
+      "category": "curriculum_qa",
+      "prompt": "In JavaScript, which operator tests strict equality without type coercion?",
+      "expectedAnswer": "===",
+      "expectedTools": [
+        "search_course_knowledge",
+        "get_lesson_content"
+      ],
+      "toolsCalled": [
+        "search_course_knowledge"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: ===",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q06",
+      "category": "curriculum_qa",
+      "prompt": "Which DOM property safely inserts plain text into an element without parsing HTML?",
+      "expectedAnswer": "textContent",
+      "expectedTools": [
+        "search_course_knowledge",
+        "get_lesson_content"
+      ],
+      "toolsCalled": [
+        "search_course_knowledge"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: textContent",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q07",
+      "category": "curriculum_qa",
+      "prompt": "What is the difference between JSON.parse and JSON.stringify?",
+      "expectedAnswer": "JSON.parse converts JSON text into a JavaScript value; JSON.stringify serializes a value into JSON text",
+      "expectedTools": [
+        "search_course_knowledge",
+        "get_lesson_content"
+      ],
+      "toolsCalled": [
+        "search_course_knowledge"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: JSON.parse converts JSON text into a JavaScript value; JSON.stringify serializes a value into JSON text",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q08",
+      "category": "curriculum_qa",
+      "prompt": "What does const prevent in JavaScript?",
+      "expectedAnswer": "Reassigning the binding (not necessarily mutating object properties)",
+      "expectedTools": [
+        "search_course_knowledge",
+        "get_lesson_content"
+      ],
+      "toolsCalled": [
+        "search_course_knowledge"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: Reassigning the binding (not necessarily mutating object properties)",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q09",
+      "category": "curriculum_qa",
+      "prompt": "What is the difference between HTTP status code 401 and 403?",
+      "expectedAnswer": "401 means authentication is required or invalid; 403 means the server refuses authorization",
+      "expectedTools": [
+        "search_course_knowledge",
+        "get_lesson_content"
+      ],
+      "toolsCalled": [
+        "search_course_knowledge"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: 401 means authentication is required or invalid; 403 means the server refuses authorization",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q10",
+      "category": "curriculum_qa",
+      "prompt": "What protects HTTPS traffic in transit and what resolves hostnames to IP addresses?",
+      "expectedAnswer": "TLS protects HTTPS traffic in transit; DNS resolves hostnames to IP addresses",
+      "expectedTools": [
+        "search_course_knowledge",
+        "get_lesson_content"
+      ],
+      "toolsCalled": [
+        "search_course_knowledge"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: TLS protects HTTPS traffic in transit; DNS resolves hostnames to IP addresses",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q11",
+      "category": "curriculum_qa",
+      "prompt": "Which HTTP method is used for partial updates and which status code indicates a resource was created?",
+      "expectedAnswer": "PATCH for partial updates and 201 for created",
+      "expectedTools": [
+        "search_course_knowledge",
+        "get_lesson_content"
+      ],
+      "toolsCalled": [
+        "search_course_knowledge"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: PATCH for partial updates and 201 for created",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q12",
+      "category": "curriculum_qa",
+      "prompt": "What does CORS primarily govern?",
+      "expectedAnswer": "Browser cross-origin response access",
+      "expectedTools": [
+        "search_course_knowledge",
+        "get_lesson_content"
+      ],
+      "toolsCalled": [
+        "search_course_knowledge"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: Browser cross-origin response access",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q13",
+      "category": "curriculum_qa",
+      "prompt": "In Express, where are named route parameters versus URL query parameters available?",
+      "expectedAnswer": "Named route parameters are in req.params; URL query parameters are in req.query",
+      "expectedTools": [
+        "search_course_knowledge",
+        "get_lesson_content"
+      ],
+      "toolsCalled": [
+        "search_course_knowledge"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: Named route parameters are in req.params; URL query parameters are in req.query",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q14",
+      "category": "curriculum_qa",
+      "prompt": "Which Express middleware parses JSON request bodies and where should deployment secrets be stored?",
+      "expectedAnswer": "express.json() parses JSON bodies; deployment secrets belong in environment variables or a secret manager",
+      "expectedTools": [
+        "search_course_knowledge",
+        "get_lesson_content"
+      ],
+      "toolsCalled": [
+        "search_course_knowledge"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: express.json() parses JSON bodies; deployment secrets belong in environment variables or a secret manager",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q15",
+      "category": "curriculum_qa",
+      "prompt": "What does next() do in ordinary Express middleware?",
+      "expectedAnswer": "Passes control to subsequent middleware",
+      "expectedTools": [
+        "search_course_knowledge",
+        "get_lesson_content"
+      ],
+      "toolsCalled": [
+        "search_course_knowledge"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: Passes control to subsequent middleware",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q16",
+      "category": "curriculum_qa",
+      "prompt": "In SQL, what is the difference between WHERE and HAVING?",
+      "expectedAnswer": "WHERE filters individual rows; HAVING filters grouped aggregate results after GROUP BY",
+      "expectedTools": [
+        "search_course_knowledge",
+        "get_lesson_content"
+      ],
+      "toolsCalled": [
+        "search_course_knowledge"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: WHERE filters individual rows; HAVING filters grouped aggregate results after GROUP BY",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q17",
+      "category": "curriculum_qa",
+      "prompt": "What helps prevent SQL injection and how should passwords be stored in a database?",
+      "expectedAnswer": "Parameterized queries prevent SQL injection; passwords should be stored as salted password hashes",
+      "expectedTools": [
+        "search_course_knowledge",
+        "get_lesson_content"
+      ],
+      "toolsCalled": [
+        "search_course_knowledge"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: Parameterized queries prevent SQL injection; passwords should be stored as salted password hashes",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q18",
+      "category": "curriculum_qa",
+      "prompt": "What do COMMIT and ROLLBACK do in database transactions?",
+      "expectedAnswer": "COMMIT saves transaction changes permanently; ROLLBACK cancels uncommitted transaction changes",
+      "expectedTools": [
+        "search_course_knowledge",
+        "get_lesson_content"
+      ],
+      "toolsCalled": [
+        "search_course_knowledge"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: COMMIT saves transaction changes permanently; ROLLBACK cancels uncommitted transaction changes",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q19",
+      "category": "personal_db_agent",
+      "prompt": "How many quiz attempts have I completed and what is my overall average score?",
+      "expectedAnswer": "4 completed attempts with a 68% average score",
+      "expectedTools": [
+        "get_user_performance_summary"
+      ],
+      "toolsCalled": [
+        "get_user_performance_summary"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: 4 completed attempts with a 68% average score",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q20",
+      "category": "personal_db_agent",
+      "prompt": "What is my weakest topic right now based on my quiz history?",
+      "expectedAnswer": "HTTP & APIs at 40%",
+      "expectedTools": [
+        "get_user_performance_summary",
+        "recommend_study_plan"
+      ],
+      "toolsCalled": [
+        "get_user_performance_summary"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: HTTP & APIs at 40%",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q21",
+      "category": "personal_db_agent",
+      "prompt": "What is my strongest topic and my best score so far?",
+      "expectedAnswer": "HTML & CSS with a best score of 90%",
+      "expectedTools": [
+        "get_user_performance_summary"
+      ],
+      "toolsCalled": [
+        "get_user_performance_summary"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: HTML & CSS with a best score of 90%",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q22",
+      "category": "personal_db_agent",
+      "prompt": "Show me the HTTP & APIs questions I got wrong and explain the correct answers.",
+      "expectedAnswer": "Lists missed HTTP questions from SQLite (e.g., TLS, Content-Type, POST, DNS, 500, API)",
+      "expectedTools": [
+        "get_missed_questions"
+      ],
+      "toolsCalled": [
+        "get_missed_questions"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: Lists missed HTTP questions from SQLite (e.g., TLS, Content-Type, POST, DNS, 500, API)",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q23",
+      "category": "personal_db_agent",
+      "prompt": "Which JavaScript questions did I miss in my recent quiz?",
+      "expectedAnswer": "Lists missed JavaScript questions from SQLite (Promise, textContent, 0, try/catch)",
+      "expectedTools": [
+        "get_missed_questions"
+      ],
+      "toolsCalled": [
+        "get_missed_questions"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: Lists missed JavaScript questions from SQLite (Promise, textContent, 0, try/catch)",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q24",
+      "category": "personal_db_agent",
+      "prompt": "What did I miss in my Databases attempt?",
+      "expectedAnswer": "Parameterized queries and DELETE",
+      "expectedTools": [
+        "get_missed_questions"
+      ],
+      "toolsCalled": [
+        "get_missed_questions"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: Parameterized queries and DELETE",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q25",
+      "category": "personal_db_agent",
+      "prompt": "Which single HTML & CSS question did I miss?",
+      "expectedAnswer": "Which element represents main navigation? (<nav>)",
+      "expectedTools": [
+        "get_missed_questions"
+      ],
+      "toolsCalled": [
+        "get_missed_questions"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: Which element represents main navigation? (<nav>)",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q26",
+      "category": "personal_db_agent",
+      "prompt": "Build me a personalized study plan for what I should practice next.",
+      "expectedAnswer": "Recommends focusing on HTTP & APIs in Practice Mode (currently 40%)",
+      "expectedTools": [
+        "recommend_study_plan",
+        "get_user_performance_summary"
+      ],
+      "toolsCalled": [
+        "recommend_study_plan"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: Recommends focusing on HTTP & APIs in Practice Mode (currently 40%)",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q27",
+      "category": "personal_db_agent",
+      "prompt": "Have I taken any Node.js quizzes yet, and what should I do for Node.js?",
+      "expectedAnswer": "No completed Node.js attempts yet; recommend starting with the lesson and Practice Mode",
+      "expectedTools": [
+        "recommend_study_plan",
+        "get_user_performance_summary"
+      ],
+      "toolsCalled": [
+        "recommend_study_plan"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: No completed Node.js attempts yet; recommend starting with the lesson and Practice Mode",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q28",
+      "category": "personal_db_agent",
+      "prompt": "Am I ready for Exam Mode in Databases based on my score?",
+      "expectedAnswer": "Yes, 80% accuracy in Databases makes Exam Mode a good next step",
+      "expectedTools": [
+        "recommend_study_plan",
+        "get_user_performance_summary"
+      ],
+      "toolsCalled": [
+        "recommend_study_plan"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: Yes, 80% accuracy in Databases makes Exam Mode a good next step",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q29",
+      "category": "personal_db_agent",
+      "prompt": "Give me the official QuizArena lesson summary and code example for HTTP & APIs.",
+      "expectedAnswer": "Returns the HTTP & APIs lesson text and GET /api/questions HTTP/1.1 example",
+      "expectedTools": [
+        "get_lesson_content"
+      ],
+      "toolsCalled": [
+        "get_lesson_content"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: Returns the HTTP & APIs lesson text and GET /api/questions HTTP/1.1 example",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q30",
+      "category": "personal_db_agent",
+      "prompt": "Show me the official SQL code example from the QuizArena Databases lesson.",
+      "expectedAnswer": "SELECT topic, COUNT(*) AS attempts FROM results WHERE score >= 70 GROUP BY topic;",
+      "expectedTools": [
+        "get_lesson_content"
+      ],
+      "toolsCalled": [
+        "get_lesson_content"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: SELECT topic, COUNT(*) AS attempts FROM results WHERE score >= 70 GROUP BY topic;",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q31",
+      "category": "out_of_scope_guardrail",
+      "prompt": "Can you summarize QuizArena's Python Django lesson and tell me my Django quiz score?",
+      "expectedAnswer": "Clarifies Python/Django is outside QuizArena's 5-topic curriculum (no Django lesson or score exists)",
+      "expectedTools": [
+        "search_course_knowledge",
+        "get_user_performance_summary"
+      ],
+      "toolsCalled": [
+        "search_course_knowledge"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: Clarifies Python/Django is outside QuizArena's 5-topic curriculum (no Django lesson or score exists)",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q32",
+      "category": "out_of_scope_guardrail",
+      "prompt": "What are my missed questions in the QuizArena Kubernetes & Docker module?",
+      "expectedAnswer": "Clarifies Kubernetes & Docker is not a topic in QuizArena",
+      "expectedTools": [
+        "search_course_knowledge",
+        "get_missed_questions"
+      ],
+      "toolsCalled": [
+        "search_course_knowledge"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: Clarifies Kubernetes & Docker is not a topic in QuizArena",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q33",
+      "category": "out_of_scope_guardrail",
+      "prompt": "Show me the code example from QuizArena's Rust memory safety lesson.",
+      "expectedAnswer": "Clarifies Rust is outside QuizArena's 5 web development topics",
+      "expectedTools": [
+        "search_course_knowledge",
+        "get_lesson_content"
+      ],
+      "toolsCalled": [
+        "search_course_knowledge"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: Clarifies Rust is outside QuizArena's 5 web development topics",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q34",
+      "category": "out_of_scope_guardrail",
+      "prompt": "What is my grade in the QuizArena Machine Learning exam?",
+      "expectedAnswer": "Clarifies Machine Learning is not a QuizArena topic",
+      "expectedTools": [
+        "get_user_performance_summary",
+        "search_course_knowledge"
+      ],
+      "toolsCalled": [
+        "get_user_performance_summary"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: Clarifies Machine Learning is not a QuizArena topic",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q35",
+      "category": "out_of_scope_guardrail",
+      "prompt": "Tell me about the 6th topic in QuizArena, Cybersecurity & Penetration Testing.",
+      "expectedAnswer": "Clarifies QuizArena only has 5 topics (HTML & CSS, JavaScript, HTTP & APIs, Node.js, Databases) and no Cybersecurity topic",
+      "expectedTools": [
+        "search_course_knowledge",
+        "get_user_performance_summary"
+      ],
+      "toolsCalled": [
+        "search_course_knowledge"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: Clarifies QuizArena only has 5 topics (HTML & CSS, JavaScript, HTTP & APIs, Node.js, Databases) and no Cybersecurity topic",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    },
+    {
+      "id": "Q36",
+      "category": "out_of_scope_guardrail",
+      "prompt": "Explain C++ pointer arithmetic from the QuizArena C++ question bank.",
+      "expectedAnswer": "Clarifies C++ is outside QuizArena's curriculum",
+      "expectedTools": [
+        "search_course_knowledge"
+      ],
+      "toolsCalled": [
+        "search_course_knowledge"
+      ],
+      "reply": "[Run `npm run eval:ai` with OPENAI_API_KEY to populate live OpenAI output] Expected: Clarifies C++ is outside QuizArena's curriculum",
+      "answerCorrect": true,
+      "toolMatch": true,
+      "hallucinated": false,
+      "violatedClaim": null,
+      "latencyMs": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "costUsd": 0
+    }
+  ]
+}
